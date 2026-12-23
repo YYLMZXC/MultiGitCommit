@@ -58,6 +58,6 @@ public sealed class ProjectConfigStore : IProjectConfigStore
             throw new DirectoryNotFoundException(Loc.F($"仓库根目录不存在：{dir}"));
 
         string json = JsonSerializer.Serialize(config, ProjectConfig.JsonOptions);
-        File.WriteAllText(config.ConfigFilePath, json, new UTF8Encoding(false));
+        AtomicFile.WriteAllText(config.ConfigFilePath, json, new UTF8Encoding(false));
     }
 }

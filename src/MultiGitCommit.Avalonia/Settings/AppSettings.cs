@@ -180,7 +180,7 @@ public class AppSettings
         Directory.CreateDirectory(SettingsDir);
 
         string json = SerializeEncrypted();
-        File.WriteAllText(SettingsFilePath, json, new UTF8Encoding(false));
+        AtomicFile.WriteAllText(SettingsFilePath, json, new UTF8Encoding(false));
 
         // 设置文件仍收紧为仅当前用户可读写（chmod 600），避免同机其他账号读取
         if (!OperatingSystem.IsWindows())

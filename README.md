@@ -89,9 +89,16 @@ brew install git            # Linuxbrew
 ## 构建与运行
 
 ```powershell
+# 仓库根目录：构建整个解决方案（桌面主项目 + 测试项目）
+dotnet build
+
+# 或者进入主项目目录单独构建 / 运行
 cd src\MultiGitCommit.Avalonia
 dotnet build
 dotnet run            # 直接运行当前平台
+
+# 单元测试（xunit，纯逻辑无 UI）
+dotnet test MultiGitCommit.slnx
 ```
 
 Debug 产物：
@@ -103,8 +110,9 @@ Debug 产物：
 > 但只有显式用 `-f net10.0-android` / `-f net10.0-ios`（或 `-p:IncludeMobile=true`）时才参与构建，
 > 详见下文「移动端构建」。
 
-JetBrains Rider 可直接使用 `src/MultiGitCommit.Avalonia/.run/` 下的共享运行配置：
-`MultiGitCommit (Windows Debug)`、`MultiGitCommit (Windows Release win-x64)`、`MultiGitCommit (macOS Debug)`、`MultiGitCommit (Linux Debug)`。
+JetBrains Rider 可直接使用仓库根目录 `.run/` 下的共享运行配置（与 `MultiGitCommit.slnx` 同级，Rider 的 `$PROJECT_DIR$` 即解决方案目录）：
+`MultiGitCommit (Windows Debug)`、`MultiGitCommit (Windows Release win-x64)`、`MultiGitCommit (macOS Debug)`、`MultiGitCommit (Linux Debug)`，
+配置里的项目 / exe / 工作目录已按 `src/MultiGitCommit.Avalonia/...` 的相对路径写好。
 其中 Release 配置需先在 Rider 中把解决方案配置切到 `Release`。
 
 ### 版本号与还原
@@ -219,8 +227,10 @@ dotnet build MultiGitCommit.csproj -c Release -p:IncludeMobile=true
 > 缺 Android SDK 平台时可执行：
 > `dotnet build -t:InstallAndroidDependencies -f net10.0-android -p:AcceptAndroidSDKLicenses=True -p:AndroidSdkDirectory=<SDK 路径> -p:JavaSdkDirectory=~/Library/Developer/Xamarin/jdk`。
 
-> 命令里显式写 `MultiGitCommit.csproj`：该目录下有 `MultiGitCommit.slnx`，`dotnet build` 会优先按解决方案解析，
-> 带 `-r` 时直接报 `NETSDK1134`（解决方案不支持指定 RID）。
+> 解决方案文件 `MultiGitCommit.slnx` 位于仓库根目录（含主项目与 `tests/MultiGitCommit.Tests` 测试项目），
+> 主项目目录 `src/MultiGitCommit.Avalonia` 下已没有 slnx：在该目录执行 `dotnet build -r <rid>` 会直接按 csproj 解析。
+> 在仓库根目录执行 `dotnet build` 会构建整个解决方案；带 `-r` 时报 `NETSDK1134`（解决方案不支持指定 RID），
+> 此时请显式写 `src/MultiGitCommit.Avalonia/MultiGitCommit.csproj`。
 
 > Android 的 `RuntimeIdentifiers` **只保留单个 RID**（`android-arm64`），要 x64 时用 `-r android-x64`。
 > 不要同时声明多个 Android RID：Android SDK 36.1.118 走「每 RID 内层构建」时，资源设计器程序集
@@ -405,6 +415,7 @@ Git 来源等全局设置（与仓库无关）保存在 **`settings.json`**，�
 > - 本工具**不会修改** git 原生的 `.git/config` 文件；远端地址只保存在上述工具独立配置文件中。
 > - 推送时直接使用 `git push {url} {branch}`，**不操作 `git remote` 命令**。
 > - 每个 Git 仓库拥有独立配置，切换仓库自动加载对应项目的远端列表。
+- `settings.json` 与 `multigitcommit.config.json` 均为原子写入（同目录临时文件写完再替换），并用系统临时目录下的锁文件串行化，避免写入中断或 GUI / MCP 同时写时损坏配置；整文件覆盖语义不变，后写仍覆盖先写。
 
 ## 多语言（i18n）
 
@@ -544,31 +555,38 @@ MultiGitCommit.exe help                                    # 全部命令
 
 ```
 MultiGitCommit/
+├── MultiGitCommit.slnx              # 解决方案（主项目 + 测试项目），位于仓库根目录
+├── .run/                            # JetBrains Rider 共享运行配置（Windows Debug / Release win-x64 / macOS Debug / Linux Debug）
 ├── download-portable-git.ps1        # 下载 MinGit 到 src\MultiGitCommit.Avalonia\git\
 ├── multigitcommit.config.json       # 本项目自身的工具配置（远端列表）
 ├── res/                             # 图标等素材
 ├── scripts/
 │   ├── BuildI18n.py                 # 由 I18n/strings.*.tsv 生成 Strings.*.g.cs
 │   └── FetchAndroidGit.ps1          # 安卓内嵌 Git 获取 / 重打包脚本
+├── tests/
+│   └── MultiGitCommit.Tests/        # xunit 单元测试（纯逻辑、无 UI；dotnet test）
 └── src/
     ├── MultiGitCommit.Avalonia/     # 【当前主项目】net10.0 / net10.0-android / net10.0-ios 一套代码
     │   ├── Program.cs / App.axaml(.cs)      # 入口与应用定义；App 从组合根装配桌面 / 移动两条启动路径
-    │   ├── MainWindow.axaml(.xaml.cs)       # 桌面窗口薄壳（标题 / 图标 / 关闭收尾）
-    │   ├── MainView.axaml(.cs)              # 主界面（全平台共用）：UI 事件、日志、响应式布局
-    │   ├── *View.axaml(.cs)                 # 对话框视图：GitSettings / Clone / History / StageFiles /
-    │   │                                   # Identity / Pull / CredentialDetect / About
-    │   ├── Dialogs.cs / UiDialogs.cs        # 提示 / 确认 / 输入 + 桌面 Window、移动 DialogOverlay 统一宿主
+    │   ├── AppVersion.cs                    # 界面标题里的版本号（取构建日期部分）
+    │   ├── Views/                           # 界面与视图（命名空间保持 MultiGitCommit，与 XAML x:Class 一致）
+    │   │   ├── MainWindow.axaml(.xaml.cs)   # 桌面窗口薄壳（标题 / 图标 / 关闭收尾）
+    │   │   ├── MainView.axaml(.cs)          # 主界面（全平台共用）：UI 事件、日志、响应式布局
+    │   │   └── *View.axaml(.cs)             # 对话框视图：GitSettings / Clone / History / StageFiles /
+    │   │                                   # Identity / Pull / CredentialDetect / About / RepoHome
+    │   ├── Dialogs/                         # Dialogs.cs（提示 / 确认 / 输入）+ UiDialogs.cs（桌面 Window、移动 DialogOverlay 统一宿主）
+    │   ├── Platform/                        # AndroidGitPlatform.cs（安卓内嵌 git 运行时）/ DefaultFolders.cs（默认仓库目录）
+    │   │                                   # / ConsoleAttach.cs（WinExe 附加父控制台）
     │   ├── Abstractions/IGitCliRunner.cs    # 外部命令执行契约 + Request / Result DTO + 超时档位
     │   ├── Services/
-    │   │   ├── GitCliRunner.cs              # 唯一进程执行实现（UTF-8 / 非交互 / 超时杀进程树 / PATH 注入）
-    │   │   ├── GitCommandReporter.cs        # 命令执行 + 日志呈现（ILoggedGitRunner）
-    │   │   ├── CommitPushService.cs         # 提交并推送全部远端
-    │   │   ├── GitPullService.cs            # 拉取更新
-    │   │   ├── RepositoryCommands.cs        # init / 默认分支 / clone / 工作区状态 / 手动命令 + clone 参数规则
-    │   │   ├── GitHistoryReader.cs          # log / show / status / reset 命令与解析
-    │   │   ├── GitEnvironmentService.cs     # git 来源解析、可用性判断、凭据助手缓存失效
-    │   │   ├── RepoLocator.cs / GitIdentityService.cs / GitCredentialResolver.cs
-    │   │   └── FileOpener.cs / GitCredentials.cs / GitArgument.cs
+    │   │   ├── Git/                         # GitCliRunner（唯一进程执行实现：UTF-8 / 非交互 / 超时杀进程树 / PATH 注入）
+    │   │   │                               # GitCommandReporter / CommitPushService / GitPullService
+    │   │   │                               # RepositoryCommands（init / clone 参数 / 工作区状态）/ GitHistoryReader
+    │   │   │                               # GitEnvironmentService / RepoLocator / RepoScanner / GitIdentityService / GitArgument
+    │   │   ├── Credentials/                 # GitCredentials（注入 + 脱敏）/ GitCredentialResolver / GitCredentialHelper
+    │   │   │                               # SystemCredentialProbe / CredentialTester
+    │   │   ├── IosLibgit2/                  # iOS 进程内 git（libgit2 静态库 + C# 适配层）
+    │   │   └── FileOpener.cs / RemoteUrlPolicy.cs / RepoSessionService.cs / StartupRepoResolver.cs
     │   ├── I18n/
     │   │   ├── AppLanguage.cs               # 界面语言枚举（写入 settings.json 的 Language）
     │   │   ├── Loc.cs                      # 本地化服务：T / F、语言切换事件、资源字典输出
@@ -578,12 +596,10 @@ MultiGitCommit/
     │   │   ├── AppServices.cs               # 组合根（唯一装配点）+ AppSession（一次界面生命周期的服务集合）
     │   │   ├── ISettingsProvider.cs         # 全局设置访问契约
     │   │   ├── AppSettings.cs               # 全局设置模型 + 跨平台持久化
-    │   │   └── ProjectConfigStore.cs        # 每仓库配置仓储（IProjectConfigStore）
-    │   ├── Models/                          # 纯数据模型与领域规则（GitRefName / GitCommit / GitIdentity …）
-    │   ├── ProjectConfig.cs                 # 每仓库配置模型（纯数据，不自持久化）
+    │   │   ├── ProjectConfigStore.cs        # 每仓库配置仓储（IProjectConfigStore）
+    │   │   └── AtomicFile.cs                # 配置原子写（临时文件 + 替换）与跨进程写入锁
+    │   ├── Models/                          # 纯数据模型与领域规则（GitRefName / GitCommit / GitIdentity / ProjectConfig …）
     │   ├── GitLocator.cs                    # git 可执行文件定位（仅由 GitEnvironmentService 调用）
-    │   ├── GitCredentialHelper.cs           # credential.helper 可用性检测与自动覆盖
-    │   ├── SystemCredentialProbe.cs / CredentialTester.cs  # 系统凭据探测 / 账号实测
     │   ├── Platforms/Android|iOS/           # 移动入口与清单（按 TFM 显式编译）
     │   ├── Mcp/                             # 【MCP Server】与 GUI 同一 exe，按命令行参数分派（仅桌面 TFM 编译）
     │   │   ├── McpProgram.cs                # MCP 入口：参数解析、模式分派、git 环境初始化、自检
@@ -592,7 +608,6 @@ MultiGitCommit/
     │   │   ├── McpToolHandlers.cs           # 14 个工具实现（统一调用 AppServices 组合根）
     │   │   └── McpSupport.cs                # 参数解析、日志脱敏缓冲、工具上下文
     │   ├── Cli/CliProgram.cs                # 【CLI】子命令分派（复用 McpToolSet / Handlers），仅桌面 TFM 编译
-    │   ├── ConsoleAttach.cs                 # WinExe 附加父控制台（CLI / MCP 人类可读输出共用）
     │   ├── Fonts/ / res/ / git/             # 安卓中文字体 / 图标 / 便携 Git
     │   └── MultiGitCommit.csproj            # 多 TFM / RID / 发布配置
     ├── skill/
@@ -602,6 +617,9 @@ MultiGitCommit/
         ├── MultiGitCommit.NET/      # 旧 Windows WPF 版
         └── MultiGitCommit.MACOS/    # 旧 macOS 版
 ```
+
+> 目录按职责组织（`Views/`、`Dialogs/`、`Platform/`、`Services/Git/`、`Services/Credentials/`）；
+> 所有源码文件仍使用 `namespace MultiGitCommit`，与 XAML 的 `x:Class` 保持一致，移动文件不需要改命名空间。
 
 分层约定（高内聚 / 低耦合）：
 
@@ -619,7 +637,8 @@ MultiGitCommit/
 - MCP Server / CLI 与 View 平级：同样只经 `AppSession → Services → IGitCliRunner` 访问业务，与 GUI 共用同一项目、
   同一份逻辑层，不重复实现 git 命令与配置读写；桌面 `Program.Main` 按命令行分派
   （子命令 → CLI，`--` 参数 → MCP，无参数 → GUI），CLI 直接复用 `McpToolSet.CallAsync`，
-  移动 TFM 由 csproj 排除 `Mcp/`、`Cli/` 与 `ConsoleAttach.cs`。
+  移动 TFM 由 csproj 排除 `Mcp/`、`Cli/` 与 `Platform/ConsoleAttach.cs`。
 
 边界与适用范围见 [`docs/boundaries-and-scope.md`](docs/boundaries-and-scope.md)；实现路径、测试与可能出现的问题见
-[`docs/implementation-and-verification.md`](docs/implementation-and-verification.md)。提交前回归：`pwsh scripts/TestSmoke.ps1 -IncludeAndroid`。
+[`docs/implementation-and-verification.md`](docs/implementation-and-verification.md)。
+提交前回归：`dotnet test MultiGitCommit.slnx`（单元测试）+ `pwsh scripts/TestSmoke.ps1 -IncludeAndroid`（CLI / MCP 冒烟）。

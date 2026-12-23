@@ -1,6 +1,6 @@
 # 实现路径、测试与可能出现的问题
 
-> 基线：2026-11-13 的两轮改动（分层重构 + 高级设置 UI 优化）。
+> 基线：2026-11-13 的两轮改动（分层重构 + 高级设置 UI 优化）；2026-12-23 增补目录整理、根目录解决方案与单元测试工程。
 > 配套文档：[边界与适用范围](boundaries-and-scope.md)。
 > 所有「本次验证记录」均为实际执行结果，未执行的检查明确标为「未覆盖」。
 
@@ -48,6 +48,8 @@ Program.Main / MainActivity / AppDelegate
 ### 1.4 文件清单
 
 **新增**
+- `Settings/AtomicFile.cs`（2026-12-23：配置原子写 + 跨进程锁，供 `AppSettings.Save` / `ProjectConfigStore.Save` / `CredentialProtector` 密钥写入使用）
+- `tests/MultiGitCommit.Tests/`（2026-12-23：xunit 单元测试工程）
 - `Settings/AppSettingsService.cs`（含 `EnvironmentSettingsUpdate`）
 - `Services/StartupRepoResolver.cs`（含 `StartupRepoDecision` / `StartupRepoReason`）
 - `Services/RepoSessionService.cs`（含 `RepoLoadResult` / `RepoLoadFailure`）
@@ -69,20 +71,25 @@ Program.Main / MainActivity / AppDelegate
 
 ### 2.1 测试策略与前置条件
 
-当前仓库**没有单元测试项目**（无 xunit / NUnit / MSTest 引用，`MultiGitCommit.slnx` 只含主项目）。因此采用三层回归：
+回归分四层：
 
-1. **构建门禁**：逐 TFM `dotnet build`，0 错误。
-2. **无 UI 冒烟**：`scripts/TestSmoke.ps1` 通过 CLI / MCP stdio 断言命令、退出码、脱敏与安全规则。
-3. **UI 实跑**：Windows UI Automation 打开「Git 环境设置」，收起 / 展开「高级设置」各截一张图，比对入口与首块内容是否完整可见。
+1. **单元测试**：`tests/MultiGitCommit.Tests`（xunit 2.9.3，net10.0）覆盖纯逻辑——`GitArgument.Quote`、`GitRefName.IsValidBranchName`、`WorkingTreeFile.Parse`、`RemoteUrlPolicy`、`GitCredentials`（主机解析 / 注入 / 脱敏）、`GitCloneArguments`、`GitStatusText`、`AtomicFile`（原子写 / 并发）。命令：`dotnet test MultiGitCommit.slnx`。
+2. **构建门禁**：`dotnet build MultiGitCommit.slnx`（根目录，桌面 + 测试）；移动端逐 TFM `dotnet build -f net10.0-android`，0 错误。
+3. **无 UI 冒烟**：`scripts/TestSmoke.ps1` 通过 CLI / MCP stdio 断言命令、退出码、脱敏与安全规则。
+4. **UI 实跑**：Windows UI Automation 打开「Git 环境设置」，收起 / 展开「高级设置」各截一张图，比对入口与首块内容是否完整可见。
 
 前置条件：.NET 10 SDK；桌面 exe 存在（脚本会先构建）；本机 git 可用（`status` 会执行 `git branch` / `git status`）；UI 实跑需 Windows + 图形会话。
+测试工程引用主项目（`ProjectReference` 到 `src/MultiGitCommit.Avalonia/MultiGitCommit.csproj`，只取 `net10.0` 目标）。
 
 ### 2.2 用例矩阵
 
 | ID | 用例 | 命令 / 方式 | 期望 | 本次结果 |
 | --- | --- | --- | --- | --- |
+| T1 | 单元测试 | `dotnet test MultiGitCommit.slnx` | 全部通过 | 通过（67 passed, 0 failed，2026-12-23） |
+| B0 | 根目录解决方案构建 | `dotnet build MultiGitCommit.slnx` | 0 错误 | 通过（桌面 + 测试项目，2026-12-23） |
 | B1/B2 | 桌面 / Android 构建 | `dotnet build -f net10.0` / `-f net10.0-android` | 0 错误 | 通过（仅既有 `CS0169` / `XA0141` 警告） |
 | B3 | 桌面 exe 生成 | 文件存在性 | 存在 | 通过 |
+| U3 | 配置原子写并发 | 单元测试 `AtomicFileTests`（8 线程 × 20 次 / 32 次并发保存） | 最终文件完整、为某一次写入的合法 JSON | 通过（2026-12-23） |
 | C1 | MCP 自检 | `--self-test` | 退出码 0 | 通过 |
 | C2 | 工具清单数量 | `--self-test` 输出 | 14 个工具 | 通过 |
 | C3/C4/C5 | 环境摘要 | `env` | 退出码 0、`ok=true`、含 `git` 快照 | 通过 |
@@ -126,7 +133,7 @@ pwsh scripts/TestSmoke.ps1 -Configuration Release
 
 | 项目 | 现状 | 建议 |
 | --- | --- | --- |
-| 单元 / 集成测试项目 | 无 | 用 `AppServices.CreateSession(cli, settings, log)` 注入假执行器，断言生成的 git 参数与服务返回值 |
+| 服务层 / 集成测试 | 纯逻辑已有 xunit 覆盖（67 项）；`CommitPushService` / `GitPullService` 等仍需 fake `IGitCliRunner` | 用 `AppServices.CreateSession(cli, settings, log)` 注入假执行器，断言生成的 git 参数与服务返回值 |
 | Android / iOS 真机 UI | Android 仅编译通过；iOS 在 Windows 无法构建 | macOS 构建 iOS；真机验证窄屏 420 阈值、SAF 目录、内嵌 git |
 | 并发写 | 未测 | 补 GUI + MCP 同时写 settings.json / 配置文件的竞态用例 |
 | 异常路径 | 未系统覆盖 | git 缺失、目录不可写、凭据解密失败、超长路径 / 中文路径 |
@@ -158,7 +165,7 @@ pwsh scripts/TestSmoke.ps1 -Configuration Release
 4. **平台判断仍分散在约 18 个文件**（`OperatingSystem.Is*` / `#if ANDROID`）：README 已声明「操作系统判断只用于生成提示文案」，但 `GitLocator` / `FileOpener` / 平台适配类仍含大量平台分支。下一步可引入 `IPlatformServices`。
 5. **窗口尺寸策略**：桌面对话框首帧锁定尺寸（`FitsOverlayViewport`），高级设置展开后的内容全部依赖内部 `ScrollViewer`。若用户把窗口拉得很小，仍会觉得「内容看不全」；这是设计取舍（避免收起时出现大片空白），不是遮挡 bug。
 6. **滚动定位依赖 300ms 延时与 `Matrix.M32`**：极慢机器或 Avalonia 升级改变展开动画 / 变换实现时，可能在 Extent 稳定前设置 Offset，导致标题仍停在中段。排查：调大 `ScrollAdvancedIntoViewAsync` 的延时，或改为监听 `ScrollViewer.Extent` 稳定后再定位；`catch` 会静默失败，需在日志中留意。
-7. **无自动化测试项目**：重构后回归依赖脚本与人工截图，容易漏掉服务层边界条件。
+7. **自动化测试只覆盖纯逻辑**：`tests/MultiGitCommit.Tests` 覆盖参数转义 / 引用规则 / 状态解析 / URL 规则 / 凭据脱敏等，但服务层 git 流程与 UI 仍依赖冒烟脚本与人工截图。
 8. **多目标构建与 csproj 回写**：IDE 会回写 / 清空 csproj，改动 csproj 必须走命令行中转文件；多目标命令必须显式 `-f`，`dotnet publish` 不能同时带 `-r` 与多 TFM；桌面 RID 泄漏到移动 TFM 会触发 `XA0035`；Android minSdk 23（.NET 10）；iOS 构建需 macOS；Android 只保留单个 RID `android-arm64`。
 9. **中文与编码**：PowerShell 5.1 读取含中文注释的 `.ps1` 需要 UTF-8 BOM（因此 `TestSmoke.ps1` 注释与输出全用英文）；git 子进程输出按 UTF-8 解码，否则 Windows 中文日志乱码。
 10. **`ConsoleAttach` 与输出捕获**：CLI / MCP 人类可读模式在 stdout 未重定向时会附加父控制台，脚本中直接用 `& $exe ...` 赋给变量可能拿不到输出。必须用 `Start-Process -RedirectStandardOutput` 或真实 stdio 管道（`TestSmoke.ps1` 已处理）。
@@ -178,6 +185,7 @@ pwsh scripts/TestSmoke.ps1 -Configuration Release
 
 | 改动 | 需同步 |
 | --- | --- |
+| 移动源码文件 / 目录（`Views/`、`Dialogs/`、`Platform/`、`Services/Git/` 等） | csproj 的显式路径（`Platform/ConsoleAttach.cs`、`Platforms/**`、`res/`、`git/`、`native-git/`）、README 项目结构、本文与 `boundaries-and-scope.md`；命名空间保持 `MultiGitCommit` 与 XAML `x:Class` 一致 |
 | 新增 / 删除 MCP 工具 | `docs/boundaries-and-scope.md`（安全边界）、`scripts/TestSmoke.ps1`（工具数量断言）、`README.md` 工具表、`skill/multigitcommit/references/cli.md` |
 | 修改启动仓库 / 最近项目规则 | `StartupRepoResolver` / `AppSettingsService`、`docs` 两份文档、UI 截图验证 |
 | 修改远端 URL 规则 | `RemoteUrlPolicy`、MCP 与 GUI 两侧用例、`scripts/TestSmoke.ps1` 的 URL 断言 |

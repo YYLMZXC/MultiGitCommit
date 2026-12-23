@@ -164,7 +164,7 @@ internal static class CredentialProtector
             byte[] key = RandomNumberGenerator.GetBytes(KeyLength);
             string? dir = Path.GetDirectoryName(path);
             if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
-            File.WriteAllBytes(path, key);
+            AtomicFile.WriteAllBytes(path, key);
             if (!OperatingSystem.IsWindows())
             {
                 try

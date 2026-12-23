@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MultiGitCommit.Avalonia/MultiGitCommit.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MultiGitCommit.Tests/MultiGitCommit.Tests.csproj" />
+  </Folder>
+</Solution>
