@@ -35,7 +35,7 @@
 
 ### 1.3 安全边界
 
-- MCP：写工具必须 `confirm: true`；`--readonly` / `MULTIGITCOMMIT_MCP_READONLY=1` 隐藏写工具；`run_git` 仅只读白名单并禁 shell 元字符；路径统一经 `RepoLocator` 校验，`files` 只允许仓库内相对路径。
+- MCP：写工具必须 `confirm: true`；`--readonly` / `MULTIGITCOMMIT_MCP_READONLY=1` 隐藏写工具；`run_git` 仅只读白名单并禁 shell 元字符；路径统一经 `RepoLocator` 校验，`files` 只允许仓库内相对路径；`commit_and_push` 与 `push_remotes` 永不启用 `--force`。
 - CLI：写命令在命令行执行即视为人工确认；退出码 `0` 成功 / `1` 失败 / `2` 用法错误。
 - 日志与返回值统一脱敏：`GitCredentials.MaskText` / `McpJson.Mask`；`get_git_environment` 只返回已保存凭据数量，不返回令牌。
 - **边界差异（需注意）**：GUI 的「手动命令」入口不经过 MCP 的只读白名单；`RemoteUrlPolicy` 的「禁止内嵌凭据」严格规则只在 MCP 写入配置时启用，GUI 人工输入沿用宽松策略。这是显式设计，不是遗漏，见配套文档风险章节。

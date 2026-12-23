@@ -79,7 +79,7 @@ try {
     Write-Host '== CLI / MCP =='
     $r = Invoke-Cli @('--self-test')
     Assert-True ($r.Code -eq 0) 'MCP --self-test exits 0'
-    Assert-True ($r.Text -match '\b14\b') 'MCP tool list still has 14 tools'
+    Assert-True ($r.Text -match '\b15\b') 'MCP tool list still has 15 tools'
 
     $r = Invoke-Cli @('env')
     Assert-True ($r.Code -eq 0) 'CLI env exits 0'
@@ -92,6 +92,7 @@ try {
 
     $r = Invoke-Cli @('help')
     Assert-True ($r.Code -eq 0 -and $r.Text -match 'CLI') 'CLI help prints usage'
+    Assert-True ($r.Text -match 'push-only') 'CLI help lists push-only'
 
     $r = Invoke-Cli @('definitely-not-a-command')
     Assert-True ($r.Code -eq 2) 'unknown CLI command exits 2'

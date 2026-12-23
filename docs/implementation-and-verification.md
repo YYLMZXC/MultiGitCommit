@@ -91,7 +91,7 @@ Program.Main / MainActivity / AppDelegate
 | B3 | 桌面 exe 生成 | 文件存在性 | 存在 | 通过 |
 | U3 | 配置原子写并发 | 单元测试 `AtomicFileTests`（8 线程 × 20 次 / 32 次并发保存） | 最终文件完整、为某一次写入的合法 JSON | 通过（2026-12-23） |
 | C1 | MCP 自检 | `--self-test` | 退出码 0 | 通过 |
-| C2 | 工具清单数量 | `--self-test` 输出 | 14 个工具 | 通过 |
+| C2 | 工具清单数量 | `--self-test` 输出 | 15 个工具 | 通过 |
 | C3/C4/C5 | 环境摘要 | `env` | 退出码 0、`ok=true`、含 `git` 快照 | 通过 |
 | C6/C7 | 仓库状态 | `status <repo>` | 退出码 0、含 `repoRoot` | 通过 |
 | C8 | 帮助 | `help` | 退出码 0、含用法文本 | 通过 |
@@ -126,6 +126,7 @@ pwsh scripts/TestSmoke.ps1 -Configuration Release
 - MCP 实测：脱敏占位符 URL 与内嵌凭据 URL 均被 `set_config` 拒绝，`multigitcommit.config.json` 未被改写。
 - UI 实跑：收起时高级设置入口矩形由 `948,1094,664,57` 上移到 `948,1074,664,57`，底部不再越过固定按钮栏；展开后标题完整置顶，前两块高级内容可见，第三块需正常滚动。
 - GUI 启动冒烟：进程存活、stderr 无未处理异常输出。
+- 仅重推失败远端（2026-12-23）：CLI `push-only` 对本地 bare 仓库实测成功（exit 0，远端出现 main 分支）；对不存在的远端实测失败（exit 1，`failedUrls` 列出该远端）；`pwsh scripts/TestSmoke.ps1` → **14 passed, 0 failed**（工具清单 15 个）；桌面 / Android 构建 0 错误；GUI 启动 4 秒存活。
 - 移动端卡顿优化复验（2026-11-13）：UIA 实跑 GUI 5 秒后远端列表 3 项全部加载、日志 673 字符可见，截图确认「远端共 3 个」分行日志与列表显示正常；`pwsh scripts/TestSmoke.ps1 -IncludeAndroid` → **14 passed, 0 failed**；桌面窗口 `Resize` 到 900（受 `MinWidth` 限制，未达 700 阈值）无异常。
 - 移动端设置 / 首页适配复验（2026-11-13）：桌面设置页 UIA 仅见「打开数据目录」（复制按钮按平台隐藏）；仓库首页截图确认标题、2 条最近项目、扫描区与底部操作条完整可见；窗口缩到 900×640 后 UIA 坐标确认「项目页 / 仓库管理页」单选与「选择文件夹打开…」全部落在窗口内。
 
@@ -169,7 +170,7 @@ pwsh scripts/TestSmoke.ps1 -Configuration Release
 8. **多目标构建与 csproj 回写**：IDE 会回写 / 清空 csproj，改动 csproj 必须走命令行中转文件；多目标命令必须显式 `-f`，`dotnet publish` 不能同时带 `-r` 与多 TFM；桌面 RID 泄漏到移动 TFM 会触发 `XA0035`；Android minSdk 23（.NET 10）；iOS 构建需 macOS；Android 只保留单个 RID `android-arm64`。
 9. **中文与编码**：PowerShell 5.1 读取含中文注释的 `.ps1` 需要 UTF-8 BOM（因此 `TestSmoke.ps1` 注释与输出全用英文）；git 子进程输出按 UTF-8 解码，否则 Windows 中文日志乱码。
 10. **`ConsoleAttach` 与输出捕获**：CLI / MCP 人类可读模式在 stdout 未重定向时会附加父控制台，脚本中直接用 `& $exe ...` 赋给变量可能拿不到输出。必须用 `Start-Process -RedirectStandardOutput` 或真实 stdio 管道（`TestSmoke.ps1` 已处理）。
-11. **文档与代码漂移**：本文的边界与用例基于 2026-11-13 的版本；新增服务、改动工具清单数量或平台策略时，需同步更新两份文档与脚本中的断言（如「14 个工具」）。
+11. **文档与代码漂移**：本文的边界与用例基于 2026-11-13 的版本；新增服务、改动工具清单数量或平台策略时，需同步更新两份文档与脚本中的断言（如「15 个工具」）。
 12. **窄屏分支未实机验证**：桌面 `MainWindow` 最小宽度 900，无法缩到 700 阈值触发窄屏布局；Android 仅编译通过。列表自适应高度、外层统一滚动与 240px 日志视口需在真机 / 模拟器复验。
 13. **日志 60ms 合并窗口**：刚写日志立即读 `TxtLog.Text` 可能少几行，复制与关闭已显式 `FlushLog()`；超过 64KB 会裁掉旧日志，复制全文不包含更早内容。
 14. **后台加载的跨线程访问**：`Task.Run` 内服务读取 git 环境快照并写设置文件，与 UI 线程的设置写回理论上可能并发；多实例同时运行仍应错开写操作。

@@ -88,6 +88,9 @@ public partial class MainView : UserControl
     /// <summary>应用设置来源。</summary>
     private readonly ISettingsProvider _settings;
 
+    /// <summary>上一次推送失败的远端 URL（用于【重推失败项】按钮）；为空表示没有待重推项。</summary>
+    private readonly List<string> _failedPushUrls = new();
+
     public MainView() : this(AppServices.Current.Cli, AppServices.Current.Settings)
     {
     }
@@ -373,6 +376,7 @@ public partial class MainView : UserControl
         BtnEditRemote.IsEnabled = false;
         BtnDeleteRemote.IsEnabled = false;
         BtnOpenRemote.IsEnabled = false;
+        UpdateFailedPushState(Array.Empty<string>());
 
         RepoLoadResult result;
         try
@@ -458,6 +462,7 @@ public partial class MainView : UserControl
         {
             _configs.Save(_config);
             Log(Loc.F($"已保存配置：{_config.ConfigFilePath}"));
+            PruneFailedPushUrls();
         }
         catch (Exception ex)
         {
@@ -1184,7 +1189,7 @@ public partial class MainView : UserControl
             if (!EnsureGitAvailable()) return;
 
             // 流程细节全部在 CommitPushService 内；这里只负责收集界面选择并呈现日志
-            await _commitPush.RunAsync(new CommitPushRequest
+            CommitPushResult result = await _commitPush.RunAsync(new CommitPushRequest
             {
                 RepoRoot = repoDir,
                 RemoteUrls = _config.RemoteUrls,
@@ -1200,6 +1205,11 @@ public partial class MainView : UserControl
                 EnsureIdentity = EnsureIdentityInteractiveAsync,
                 OnBranchDetected = branch => TxtBranchInfo.Text = Loc.F($"当前分支：{branch}")
             }, Log);
+
+            // 记录推送失败的远端：显示【重推失败项】按钮，之后只重推失败项，不必重新提交
+            UpdateFailedPushState(result.Completed ? result.FailedUrls : Array.Empty<string>());
+            if (result.FailedUrls.Count > 0)
+                Log(Loc.F($"有 {result.FailedUrls.Count} 个远端推送失败，可点【重推失败项】重试。"));
         }
         catch (Exception ex)
         {
@@ -1208,6 +1218,77 @@ public partial class MainView : UserControl
         finally
         {
             BtnCommitPush.Content = idleText;
+            BtnCommitPush.IsEnabled = true;
+        }
+    }
+
+    // ==================== 仅重推失败的远端（不重新提交） ====================
+
+    /// <summary>刷新【重推失败项】按钮的显示 / 可用状态，并记录失败列表（传空列表即清除）。</summary>
+    private void UpdateFailedPushState(IReadOnlyList<string> failedUrls)
+    {
+        // 先复制一份：调用方可能传入 _failedPushUrls 本身
+        List<string> copy = failedUrls.Where(url => !string.IsNullOrWhiteSpace(url)).ToList();
+        _failedPushUrls.Clear();
+        _failedPushUrls.AddRange(copy);
+
+        bool hasFailed = _failedPushUrls.Count > 0;
+        BtnRetryFailedPush.IsVisible = hasFailed;
+        BtnRetryFailedPush.IsEnabled = hasFailed;
+    }
+
+    /// <summary>远端列表编辑 / 删除后，把已不在配置里的 URL 从业已记录的失败项里剔除。</summary>
+    private void PruneFailedPushUrls()
+    {
+        if (_config == null || _failedPushUrls.Count == 0) return;
+
+        int removed = _failedPushUrls.RemoveAll(url => !_config.RemoteUrls.Contains(url, StringComparer.Ordinal));
+        if (removed == 0) return;
+
+        bool hasFailed = _failedPushUrls.Count > 0;
+        BtnRetryFailedPush.IsVisible = hasFailed;
+        BtnRetryFailedPush.IsEnabled = hasFailed;
+    }
+
+    private async void BtnRetryFailedPush_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_repoRoot == null || _config == null || _failedPushUrls.Count == 0) return;
+
+        string idleText = BtnRetryFailedPush.Content?.ToString() ?? Loc.T("重推失败项");
+        BtnRetryFailedPush.Content = Loc.T("执行中…");
+        BtnRetryFailedPush.IsEnabled = false;
+        BtnCommitPush.IsEnabled = false;
+        try
+        {
+            if (!EnsureGitAvailable()) return;
+
+            Log(Loc.F($"开始重推上一次失败的 {_failedPushUrls.Count} 个远端…"));
+            PushRemotesResult result = await _commitPush.PushToRemotesAsync(new CommitPushRequest
+            {
+                RepoRoot = _repoRoot,
+                RemoteUrls = _failedPushUrls.ToList(),
+                ForcePush = _config.CheckForcePush,
+                PushTags = _config.CheckPushTags
+            }, Log);
+
+            if (result.Completed)
+            {
+                if (result.FailedUrls.Count == 0)
+                    Log(Loc.T("上一次失败的远端已全部重推成功。"));
+                else
+                    Log(Loc.F($"仍有 {result.FailedUrls.Count} 个远端推送失败，可稍后再次重试。"));
+
+                UpdateFailedPushState(result.FailedUrls);
+            }
+        }
+        catch (Exception ex)
+        {
+            Log(Loc.T("发生异常：") + ex);
+        }
+        finally
+        {
+            BtnRetryFailedPush.Content = idleText;
+            BtnRetryFailedPush.IsEnabled = _failedPushUrls.Count > 0;
             BtnCommitPush.IsEnabled = true;
         }
     }

@@ -13,7 +13,7 @@
 ## 功能特性
 
 - **克隆项目**：输入远端 URL 一键 `git clone` 到本地，支持指定分支（`--branch`）、递归子模块（`--recursive`）、浅克隆（`--depth 1`）；目录名自动从 URL 推导（手动修改后不再被覆盖），克隆完成后自动切换为该仓库，并可把来源 URL 直接写入推送远端列表，一键完成「克隆 → 提交 → 推送」闭环。
-- **多远端推送**：一个 Git 仓库可配置 1 个或多个推送远端地址，推送时逐个执行，单个远端失败不影响其余远端。
+- **多远端推送**：一个 Git 仓库可配置 1 个或多个推送远端地址，推送时逐个执行，单个远端失败不影响其余远端；日志给出逐远端耗时与成功 / 失败汇总，失败后主界面出现【重推失败项】按钮，可只重推失败的远端（不重新提交）；MCP `push_remotes` / CLI `push-only` 同样支持只推送。
 - **每个仓库独立配置**：远端列表、复选框状态保存在各自仓库根目录的 `multigitcommit.config.json`，切换仓库自动加载对应项目的配置。
 - **启动即自动加载**：打开程序自动定位仓库并载入其 `multigitcommit.config.json`——默认**只读取当前目录**：从当前目录（含程序自身目录，IDE 调试 / 双击 exe 常见）向上逐级（最多 12 层）查找 `.git` 或 `multigitcommit.config.json` 定位真正的仓库根目录；找不到时**不会**自动打开上次项目，而是留空等待手动选择。可在【Git 环境】→「启动时加载的仓库」中改为「上次使用的仓库优先」或「当前目录优先，找不到时回退上次项目」。
 - **固定提交格式**：commit 消息固定为 `yyyy-MM-dd HH:mm:ss 用户备注`；备注为空时仅使用本地时间戳。
@@ -495,7 +495,8 @@ MultiGitCommit.exe --help          # 全部参数与环境变量
 | `get_identity` | 只读 | 仓库生效的 `user.name` / `user.email` 与软件保存的身份 |
 | `run_git` | 只读 | 执行一条白名单内的只读 git 命令（`status` / `log` / `diff` / `show` 等） |
 | `set_config` | 写入 | 修改仓库的远端列表与开关（只写工具自己的配置文件） |
-| `commit_and_push` | 写入 | 核心流程：`git add` → `commit`（时间戳 + 备注）→ 逐个推送所有远端 |
+| `commit_and_push` | 写入 | 核心流程：`git add` → `commit`（时间戳 + 备注）→ 逐个推送所有远端；结果含 `failedUrls` |
+| `push_remotes` | 写入 | 只推送当前分支到远端（不 add / commit），可传 `remote_urls` 只推指定远端（补推失败项） |
 | `pull` | 写入 | 从远端 URL 拉取当前分支，支持 `ff_only` / `rebase` / `merge` |
 | `clone_repo` | 写入 | 克隆仓库，支持指定分支 / 递归子模块 / 浅克隆 |
 | `init_repo` | 写入 | `git init` 并可选设置默认分支 |
@@ -521,12 +522,13 @@ MultiGitCommit.exe --help          # 全部参数与环境变量
 ```powershell
 MultiGitCommit.exe status D:\path\to\repo                  # 分支 / 变更文件 / 身份 / 配置摘要
 MultiGitCommit.exe push  D:\path\to\repo -m "修复登录问题"   # 提交并推送全部远端（核心流程）
+MultiGitCommit.exe push-only D:\path\to\repo               # 只推送当前分支（不提交，补推失败项用）
 MultiGitCommit.exe history D:\path\to\repo --limit 10      # 提交历史
 MultiGitCommit.exe run   D:\path\to\repo log -n 5 --oneline # 只读白名单 git 命令
 MultiGitCommit.exe help                                    # 全部命令
 ```
 
-- 可用命令：`env` / `repos` / `status` / `config` / `history` / `identity get|set` / `run` / `push` / `pull` / `clone` / `init` / `help`。
+- 可用命令：`env` / `repos` / `status` / `config` / `history` / `identity get|set` / `run` / `push` / `push-only` / `pull` / `clone` / `init` / `help`。
 - 写命令在命令行执行即视为人工确认（等价 MCP 的 `confirm:true`）；退出码 0=成功 / 1=失败 / 2=用法错误。
 - 一个 exe 三种模式：**无参数 = GUI；子命令 = CLI；`--` 参数 = MCP Server**。
 
@@ -605,7 +607,7 @@ MultiGitCommit/
     │   │   ├── McpProgram.cs                # MCP 入口：参数解析、模式分派、git 环境初始化、自检
     │   │   ├── McpProtocol.cs               # JSON-RPC 2.0 + MCP 方法分派（stdout 单帧协议）
     │   │   ├── McpToolSet.cs                # 工具清单 / JSON Schema / confirm 与只读闸
-    │   │   ├── McpToolHandlers.cs           # 14 个工具实现（统一调用 AppServices 组合根）
+    │   │   ├── McpToolHandlers.cs           # 15 个工具实现（统一调用 AppServices 组合根）
     │   │   └── McpSupport.cs                # 参数解析、日志脱敏缓冲、工具上下文
     │   ├── Cli/CliProgram.cs                # 【CLI】子命令分派（复用 McpToolSet / Handlers），仅桌面 TFM 编译
     │   ├── Fonts/ / res/ / git/             # 安卓中文字体 / 图标 / 便携 Git

@@ -1,3 +1,5 @@
+using System.Diagnostics;
+
 namespace MultiGitCommit;
 
 /// <summary>提交并推送流程的输入（全部来自界面选择，不含任何 UI 类型）。</summary>
@@ -58,10 +60,47 @@ public sealed class CommitPushResult
     /// <summary>推送失败的远端数量。</summary>
     public int FailedRemotes { get; init; }
 
+    /// <summary>推送成功的远端 URL（原始配置地址，不含注入的凭据）。</summary>
+    public IReadOnlyList<string> SucceededUrls { get; init; } = Array.Empty<string>();
+
+    /// <summary>推送失败的远端 URL（原始配置地址，不含注入的凭据）；可交给 <see cref="PushToRemotesAsync"/> 重推。</summary>
+    public IReadOnlyList<string> FailedUrls { get; init; } = Array.Empty<string>();
+
     /// <summary>是否全部远端都推送成功。</summary>
     public bool AllRemotesSucceeded => Completed && TotalRemotes > 0 && FailedRemotes == 0;
 
     public static CommitPushResult Aborted(string reason, int totalRemotes = 0, string? branch = null)
+        => new() { Completed = false, AbortReason = reason, TotalRemotes = totalRemotes, Branch = branch };
+}
+
+/// <summary>「只推送远端（不提交）」的结果。</summary>
+public sealed class PushRemotesResult
+{
+    /// <summary>推送阶段是否完整跑完（部分远端失败也算跑完，看 <see cref="FailedUrls"/>）。</summary>
+    public bool Completed { get; init; }
+
+    /// <summary>中止原因；为 null 表示未中止。</summary>
+    public string? AbortReason { get; init; }
+
+    /// <summary>当前分支；未能解析时为 null。</summary>
+    public string? Branch { get; init; }
+
+    /// <summary>本次尝试推送的远端总数。</summary>
+    public int TotalRemotes { get; init; }
+
+    /// <summary>推送成功的远端 URL。</summary>
+    public IReadOnlyList<string> SucceededUrls { get; init; } = Array.Empty<string>();
+
+    /// <summary>推送失败的远端 URL。</summary>
+    public IReadOnlyList<string> FailedUrls { get; init; } = Array.Empty<string>();
+
+    /// <summary>推送失败的远端数量。</summary>
+    public int FailedRemotes => FailedUrls.Count;
+
+    /// <summary>是否全部远端都推送成功。</summary>
+    public bool AllRemotesSucceeded => Completed && TotalRemotes > 0 && FailedUrls.Count == 0;
+
+    public static PushRemotesResult Aborted(string reason, int totalRemotes = 0, string? branch = null)
         => new() { Completed = false, AbortReason = reason, TotalRemotes = totalRemotes, Branch = branch };
 }
 
@@ -180,19 +219,69 @@ public sealed class CommitPushService
         }
 
         // 5) 循环推送每个远端；一个失败不阻断后续
-        (bool allSuccess, int failed) = await PushAllAsync(repoDir, urls, branch, request, log, cancellationToken)
+        PushOutcome outcome = await PushAllAsync(repoDir, urls, branch, request, log, cancellationToken)
             .ConfigureAwait(true);
 
-        log(allSuccess
+        log(outcome.FailedUrls.Count == 0
             ? Loc.T("========== 全部远端推送成功 ==========")
             : Loc.T("========== 推送流程结束（存在失败项，请查看上方日志） =========="));
+        if (outcome.FailedUrls.Count > 0)
+            log(Loc.T("提示：可点【重推失败项】只重推失败的远端，无需重新提交。"));
 
         return new CommitPushResult
         {
             Completed = true,
             Branch = branch,
             TotalRemotes = urls.Count,
-            FailedRemotes = failed
+            FailedRemotes = outcome.FailedUrls.Count,
+            SucceededUrls = outcome.SucceededUrls,
+            FailedUrls = outcome.FailedUrls
+        };
+    }
+
+    /// <summary>
+    /// 只推送指定远端（不执行 <c>git add</c> / <c>git commit</c>）。
+    /// 用于「仅重推失败远端」以及 MCP <c>push_remotes</c> / CLI <c>push-only</c>，与完整流程共用同一套
+    /// 凭据注入、助手覆盖、逐远端日志与汇总逻辑。
+    /// </summary>
+    public async Task<PushRemotesResult> PushToRemotesAsync(CommitPushRequest request, Action<string> log,
+        CancellationToken cancellationToken = default)
+    {
+        List<string> urls = request.RemoteUrls
+            .Select(GitCredentials.NormalizeUrl)
+            .Where(url => url.Length > 0)
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+
+        log(Loc.T("========== 开始推送远端（不提交） =========="));
+
+        if (urls.Count == 0)
+        {
+            log(Loc.T("尚未配置推送远端地址，请添加远端URL"));
+            return PushRemotesResult.Aborted(Loc.T("尚未配置推送远端地址"));
+        }
+
+        string? branch = await GetCurrentBranchAsync(request.RepoRoot, log).ConfigureAwait(true);
+        if (branch == null)
+        {
+            log(Loc.T("流程终止：无法获取当前分支。"));
+            return PushRemotesResult.Aborted(Loc.T("无法获取当前分支"), urls.Count);
+        }
+
+        PushOutcome outcome = await PushAllAsync(request.RepoRoot, urls, branch, request, log, cancellationToken)
+            .ConfigureAwait(true);
+
+        log(outcome.FailedUrls.Count == 0
+            ? Loc.T("========== 全部远端推送成功 ==========")
+            : Loc.T("========== 推送流程结束（存在失败项，请查看上方日志） =========="));
+
+        return new PushRemotesResult
+        {
+            Completed = true,
+            Branch = branch,
+            TotalRemotes = urls.Count,
+            SucceededUrls = outcome.SucceededUrls,
+            FailedUrls = outcome.FailedUrls
         };
     }
 
@@ -364,16 +453,20 @@ public sealed class CommitPushService
         return commit.Success;
     }
 
-    /// <summary>逐个远端推送，返回「是否全部成功 / 失败数量」。</summary>
-    private async Task<(bool AllSuccess, int Failed)> PushAllAsync(string repoDir, List<string> urls, string branch,
+    /// <summary>逐远端推送的结果（成功 / 失败 URL 列表，均为原始配置地址，不含注入的凭据）。</summary>
+    private sealed record PushOutcome(List<string> SucceededUrls, List<string> FailedUrls);
+
+    /// <summary>逐个远端推送，返回成功 / 失败的远端 URL 列表（一个失败不阻断后续）。</summary>
+    private async Task<PushOutcome> PushAllAsync(string repoDir, List<string> urls, string branch,
         CommitPushRequest request, Action<string> log, CancellationToken cancellationToken)
     {
         // 存在 https 远端时，先说明凭据助手状态（助手不可用时会导致"取不到账号"的典型故障）
         if (urls.Any(GitCredentials.NeedsCredential))
             log(Loc.T("凭据助手：") + GitCredentialHelper.Describe());
 
-        bool allSuccess = true;
-        int failed = 0;
+        var succeeded = new List<string>();
+        var failed = new List<string>();
+        var totalWatch = Stopwatch.StartNew();
 
         if (request.ForcePush)
             log(Loc.T("警告：已勾选【强制推送 --force】，将覆盖远端同名分支的提交历史。"));
@@ -416,22 +509,27 @@ public sealed class CommitPushService
 
             log(Loc.F($"--- 推送到：{displayUrl}（分支：{branch}{(request.ForcePush ? Loc.T("，强制推送") : string.Empty)}）---"));
 
+            var watch = Stopwatch.StartNew();
             GitCommandResult push = await _git.RunAsync(repoDir, pushArgs, pushLabel,
                 cancellationToken: cancellationToken).ConfigureAwait(true);
+            watch.Stop();
 
             if (push.Success)
             {
-                log(Loc.F($"[成功] 推送到：{url}"));
+                succeeded.Add(url);
+                log(Loc.F($"[成功] 推送到：{url}（耗时 {watch.ElapsedMilliseconds} ms）"));
             }
             else
             {
-                allSuccess = false;
-                failed++;
-                log(Loc.F($"[失败] 推送到：{url}（继续推送其余远端）"));
+                failed.Add(url);
+                log(Loc.F($"[失败] 推送到：{url}（耗时 {watch.ElapsedMilliseconds} ms，继续推送其余远端）"));
             }
         }
 
-        return (allSuccess, failed);
+        totalWatch.Stop();
+        log(Loc.F($"推送结果汇总：成功 {succeeded.Count} 个，失败 {failed.Count} 个（共 {urls.Count} 个远端，总耗时 {totalWatch.ElapsedMilliseconds} ms）"));
+
+        return new PushOutcome(succeeded, failed);
     }
 
 }

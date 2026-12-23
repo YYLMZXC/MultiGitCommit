@@ -252,5 +252,7 @@ internal static class LocStringsZh
             { "L.StageFilesView.L059.Text", "状态" },
             { "L.StageFilesView.L060.Text", "文件（相对仓库根目录）" },
             { "L.StageFilesView.L061.Text", "暂存区" },
+            { "L.MainView.L226.Content", "重推失败项" },
+            { "L.MainView.L227.ToolTip_Tip", "只重新推送上一次推送失败的远端（不会重新执行 git add / git commit）" },
         };
 }

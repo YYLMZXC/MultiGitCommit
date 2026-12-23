@@ -242,6 +242,19 @@ internal sealed class McpToolSet
             McpToolHandlers.CommitAndPushAsync),
 
         new ToolDefinition(
+            "push_remotes",
+            "只把当前分支推送到远端（不执行 git add / git commit），用于补推上一次失败的远端：commit_and_push 返回的 failedUrls 可以原样传给 remote_urls。默认推送到配置里的全部远端。安全限制：MCP 永不启用 --force 强制推送。",
+            Schema(new JsonObject
+            {
+                ["path"] = PathProperty(),
+                ["remote_urls"] = A("可选：只推送到这些远端（不写回配置文件）；不传则用配置文件里的列表"),
+                ["push_tags"] = B("覆盖配置：推送时追加 --tags"),
+                ["confirm"] = ConfirmProperty()
+            }, "confirm"),
+            false, true,
+            McpToolHandlers.PushRemotesAsync),
+
+        new ToolDefinition(
             "pull",
             "从远端 URL 拉取当前分支更新（与软件一样直接使用 URL，不依赖 git remote 别名）。默认取配置文件里的第一个远端，默认策略 ff_only（仅快进）。",
             Schema(new JsonObject

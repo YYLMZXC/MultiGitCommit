@@ -711,3 +711,14 @@ Git：未找到（点击【Git 环境】配置）	Git: not found (click [Git env
 提示：该目录可在系统「文件」App →「我的 iPhone」→ MultiGitCommit 中查看，可拷入现成仓库。	Hint: this folder is visible in the system Files app under "On My iPhone" -> MultiGitCommit, where you can copy existing repositories in.
 iOS 沙盒禁止执行子进程：仅支持 git 子命令，shell / 其他程序不可用。	iOS sandbox forbids child processes: only git subcommands are supported; shell and other programs are unavailable.
       提交 / 推送 / 拉取 / 克隆开箱即用，远端请使用 https 协议（不支持 ssh）。	      Commit / push / pull / clone work out of the box; use https remotes (ssh is not supported).
+L.MainView.L226.Content	Retry failed remotes
+L.MainView.L227.ToolTip_Tip	Push only the remotes that failed last time (no git add / git commit)
+提示：可点【重推失败项】只重推失败的远端，无需重新提交。	Tip: click [Retry failed remotes] to push only the failed remotes again; no new commit is created.
+========== 开始推送远端（不提交） ==========	========== Pushing remotes (no commit) ==========
+[成功] 推送到：{0}（耗时 {1} ms）	[OK] Pushed to: {0} ({1} ms)
+[失败] 推送到：{0}（耗时 {1} ms，继续推送其余远端）	[Failed] Pushed to: {0} ({1} ms, continuing with the remaining remotes)
+推送结果汇总：成功 {0} 个，失败 {1} 个（共 {2} 个远端，总耗时 {3} ms）	Push summary: {0} succeeded, {1} failed ({2} remotes in total, {3} ms)
+有 {0} 个远端推送失败，可点【重推失败项】重试。	{0} remote(s) failed to push; click [Retry failed remotes] to retry.
+开始重推上一次失败的 {0} 个远端…	Retrying the {0} remote(s) that failed last time...
+上一次失败的远端已全部重推成功。	All previously failed remotes were pushed successfully.
+仍有 {0} 个远端推送失败，可稍后再次重试。	{0} remote(s) still failed to push; you can retry again later.

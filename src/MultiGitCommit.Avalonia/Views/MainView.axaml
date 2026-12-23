@@ -151,6 +151,9 @@
             <Button x:Name="BtnPull" Content="{DynamicResource L.MainView.L139.Content}" Height="38" Padding="12,4" Margin="8,2,0,2"
                     Click="BtnPull_Click"
                     ToolTip.Tip="{DynamicResource L.MainView.L141.ToolTip_Tip}"/>
+            <Button x:Name="BtnRetryFailedPush" Content="{DynamicResource L.MainView.L226.Content}" Height="38" Padding="12,4" Margin="8,2,0,2"
+                    IsVisible="False" IsEnabled="False" Click="BtnRetryFailedPush_Click"
+                    ToolTip.Tip="{DynamicResource L.MainView.L227.ToolTip_Tip}"/>
             <TextBlock x:Name="TxtBranchInfo" VerticalAlignment="Center" Margin="12,0,0,0" Foreground="#666"
                        MaxWidth="160" TextTrimming="CharacterEllipsis"/>
             <!-- 提交身份：git 生成 commit 的前置条件，未设置时提交前会自动弹窗引导填写 -->

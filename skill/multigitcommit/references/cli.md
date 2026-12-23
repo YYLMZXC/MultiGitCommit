@@ -21,6 +21,7 @@ CLI 与 GUI / MCP 共用同一套业务实现、同一份全局 `settings.json` 
 | `identity set <用户名> <邮箱> [--path 路径] [--global]` | set_identity | 写入 |
 | `run [路径] <git 参数...>` | run_git | 只读（白名单） |
 | `push [路径] -m <备注> [选项]` | commit_and_push | 写入 |
+| `push-only [路径] [--tags] [--remote url]...` | push_remotes | 写入 |
 | `pull [路径] [--url 远端] [--strategy ff_only\|rebase\|merge]` | pull | 写入 |
 | `clone <url> <父目录> [目录名] [--branch 分支] [--recursive] [--shallow]` | clone_repo | 写入 |
 | `init <路径> [--branch 分支]` | init_repo | 写入 |
@@ -40,6 +41,14 @@ CLI 与 GUI / MCP 共用同一套业务实现、同一份全局 `settings.json` 
 | `--apply-identity` | 提交身份缺失时，自动把软件设置里保存的身份写入本仓库 |
 
 未传的选项沿用该仓库 `multigitcommit.config.json` 的默认值。永不使用 `--force`。
+结果里的 `failedUrls` 是推送失败的远端列表（已脱敏），失败后可用下面的 `push-only` 只补推这些远端。
+
+### push-only（只推送，不执行 git add / commit）
+
+| 选项 | 说明 |
+| --- | --- |
+| `--tags` | 推送时追加 `--tags` |
+| `--remote <url>` | 可重复；只推送到这些远端（不写回配置文件）；不传则用配置里的全部远端 |
 
 ### pull
 
@@ -63,7 +72,7 @@ CLI 与 GUI / MCP 共用同一套业务实现、同一份全局 `settings.json` 
 
 ## MCP 模式（备选接口）
 
-同一个 exe 带 `--stdio` 参数即为 MCP Server，14 个工具与上表一一对应（名称见「工具名」列），
+同一个 exe 带 `--stdio` 参数即为 MCP Server，15 个工具与上表对应（名称见「工具名」列），
 适合 Claude Desktop / Cursor / Cline / CodeBuddy 等客户端注册使用：
 
 ```json

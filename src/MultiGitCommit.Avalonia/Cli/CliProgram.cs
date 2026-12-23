@@ -32,6 +32,7 @@ internal static class CliProgram
           run [路径] <git 参数...>                 执行一条只读 git 命令（白名单，20 秒超时）
           push [路径] -m <备注> [--add-all] [--tags] [--empty]
                [--file 相对路径]... [--remote url]... [--apply-identity]  提交并推送全部远端
+          push-only [路径] [--tags] [--remote url]...                 只推送当前分支到远端（不执行 git add / commit）
           pull [路径] [--url 远端] [--strategy ff_only|rebase|merge]     拉取当前分支
           clone <url> <父目录> [目录名] [--branch 分支] [--recursive] [--shallow]
           init <路径> [--branch 分支]
@@ -47,7 +48,7 @@ internal static class CliProgram
     private static readonly HashSet<string> Commands = new(StringComparer.OrdinalIgnoreCase)
     {
         "help", "env", "repos", "status", "config", "history",
-        "identity", "run", "git", "push", "pull", "clone", "init"
+        "identity", "run", "git", "push", "push-only", "pull", "clone", "init"
     };
 
     /// <summary>
@@ -92,6 +93,7 @@ internal static class CliProgram
         "identity" => IdentityAsync(a),
         "run" or "git" => RunGitAsync(a),
         "push" => PushAsync(a),
+        "push-only" => PushOnlyAsync(a),
         "pull" => PullAsync(a),
         "clone" => CloneAsync(a),
         "init" => InitAsync(a),
@@ -267,6 +269,27 @@ internal static class CliProgram
         if (files.Count > 0) args["files"] = ToJsonArray(files);
         if (remotes.Count > 0) args["remote_urls"] = ToJsonArray(remotes);
         return CallAsync("commit_and_push", args);
+    }
+
+    private static Task<int> PushOnlyAsync(string[] a)
+    {
+        var args = new JsonObject();
+        var remotes = new List<string>();
+        for (int i = 0; i < a.Length; i++)
+        {
+            switch (a[i])
+            {
+                case "--path" or "-p": args["path"] = TakeValue(a, ref i, "--path"); break;
+                case "--tags": args["push_tags"] = true; break;
+                case "--remote": remotes.Add(TakeValue(a, ref i, "--remote")); break;
+                default:
+                    if (a[i].StartsWith('-')) throw new CliUsageException($"未知选项：{a[i]}");
+                    TakePositionalPath(args, a[i]);
+                    break;
+            }
+        }
+        if (remotes.Count > 0) args["remote_urls"] = ToJsonArray(remotes);
+        return CallAsync("push_remotes", args);
     }
 
     private static Task<int> PullAsync(string[] a)

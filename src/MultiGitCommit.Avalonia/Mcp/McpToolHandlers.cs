@@ -346,6 +346,9 @@ internal static class McpToolHandlers
         }, ctx.Log.Add, ct).ConfigureAwait(false);
 
         bool success = result.Completed && result.FailedRemotes == 0 && result.AbortReason == null;
+        var failedUrls = new JsonArray();
+        foreach (string url in result.FailedUrls) failedUrls.Add(McpJson.Mask(url));
+
         return new JsonObject
         {
             ["ok"] = success,
@@ -355,6 +358,7 @@ internal static class McpToolHandlers
             ["branch"] = result.Branch ?? detectedBranch,
             ["totalRemotes"] = result.TotalRemotes,
             ["failedRemotes"] = result.FailedRemotes,
+            ["failedUrls"] = failedUrls,
             ["allRemotesSucceeded"] = result.AllRemotesSucceeded,
             ["options"] = new JsonObject
             {
@@ -365,6 +369,48 @@ internal static class McpToolHandlers
                 ["forcePush"] = false,
                 ["remark"] = remark
             }
+        };
+    }
+
+    public static async Task<JsonNode> PushRemotesAsync(JsonElement args, ToolContext ctx, CancellationToken ct)
+    {
+        string root = ctx.Repo(args);
+        ProjectConfig config = ctx.Config(root);
+
+        IEnumerable<string> rawUrls = Args.Strings(args, "remote_urls") ?? (IEnumerable<string>)config.RemoteUrls;
+        List<string> urls = ctx.Session.RemoteUrls
+            .NormalizeAll(rawUrls, rejectEmbeddedCredentials: false, out string urlError).ToList();
+        if (urlError.Length > 0) throw new ToolUsageException(urlError);
+        if (urls.Count == 0)
+            throw new ToolUsageException("没有可用的推送远端：请先用 set_config 配置，或在本次调用里传 remote_urls");
+
+        bool pushTags = Args.BoolOrNull(args, "push_tags") ?? config.CheckPushTags;
+
+        PushRemotesResult result = await ctx.Session.CommitPush.PushToRemotesAsync(new CommitPushRequest
+        {
+            RepoRoot = root,
+            RemoteUrls = urls,
+            // MCP 永不启用强制推送：即使配置文件里勾选了也不生效
+            ForcePush = false,
+            PushTags = pushTags
+        }, ctx.Log.Add, ct).ConfigureAwait(false);
+
+        var failedUrls = new JsonArray();
+        foreach (string url in result.FailedUrls) failedUrls.Add(McpJson.Mask(url));
+
+        return new JsonObject
+        {
+            ["ok"] = result.Completed && result.FailedRemotes == 0 && result.AbortReason == null,
+            ["repoRoot"] = root,
+            ["completed"] = result.Completed,
+            ["abortReason"] = McpJson.Mask(result.AbortReason),
+            ["branch"] = result.Branch,
+            ["totalRemotes"] = result.TotalRemotes,
+            ["failedRemotes"] = result.FailedRemotes,
+            ["failedUrls"] = failedUrls,
+            ["allRemotesSucceeded"] = result.AllRemotesSucceeded,
+            ["pushTags"] = pushTags,
+            ["forcePush"] = false
         };
     }
 

@@ -25,6 +25,7 @@ description: 通过 MultiGitCommit 的 CLI 调用本机多远端 Git 一键提�
 | --- | --- |
 | `status [路径]` | 分支 / 变更文件 / 提交身份 / 配置摘要（写操作前必看） |
 | `push [路径] -m <备注>` | **核心**：add → commit（本地时间戳 + 备注）→ 推送全部远端 |
+| `push-only [路径]` | 只推送当前分支（不 add / commit）；`--remote url` 可只补推失败的远端 |
 | `pull [路径]` | 从第一个远端拉取（默认 ff_only） |
 | `history [路径]` / `--show 哈希` | 提交历史 / 某提交的改动文件 |
 | `config [路径]` | 读取该仓库的远端列表与四个开关 |
@@ -42,7 +43,7 @@ description: 通过 MultiGitCommit 的 CLI 调用本机多远端 Git 一键提�
 1. `status` 确认变更文件与身份（`identity.complete` 为 false 时先 `identity set`）；
 2. `config` 确认远端列表非空（无远端时 push 会失败，需先在 GUI 里配置）；
 3. `push <路径> -m "<一句话备注>"`；需要选择性提交时用 `--file <相对路径>`，全量暂存用 `--add-all`；
-4. 失败时读取结果里的 `log` 字段（已脱敏的 git 命令日志）定位原因。
+4. 失败时读取结果里的 `log` 字段（已脱敏的 git 命令日志）定位原因；部分远端失败的，把 `failedUrls` 作为 `push-only --remote <url>`（或 MCP `push_remotes` 的 `remote_urls`）只重推失败项，不必重新提交。
 
 ### 拉取 / 排查
 
