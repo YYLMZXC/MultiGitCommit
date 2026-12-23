@@ -1,0 +1,411 @@
+{
+  "artifacts": [
+    {
+      "artifact_id": "artifact_5a2377958dd8284e2aa846b9",
+      "current_revision_id": "revision_c962771b929fffef1116acc6",
+      "filename": "MultiGitCommit.slnx",
+      "kind": "document",
+      "mime": "text/plain",
+      "rel_path": "MultiGitCommit.slnx",
+      "revisions": [
+        {
+          "artifact_revision_id": "revision_c962771b929fffef1116acc6",
+          "produced_at": "2026-12-23T15:35:48+08:00",
+          "sha256": "ceed8ca8e1a9312b82cc09d808ea435b938aca61548a655e69bbe7f06304bbe8",
+          "size": 248,
+          "turn_id": "01a2a1d1-81a9-777f-a64a-5fdff604fc48"
+        }
+      ]
+    },
+    {
+      "artifact_id": "artifact_a42f87455fa7b1de6078c59d",
+      "current_revision_id": "revision_ff4838612ff8d9a4372cd308",
+      "filename": "MultiGitCommit.csproj",
+      "kind": "data",
+      "mime": "application/xml",
+      "rel_path": "src/MultiGitCommit.Avalonia/MultiGitCommit.csproj",
+      "revisions": [
+        {
+          "artifact_revision_id": "revision_ff4838612ff8d9a4372cd308",
+          "produced_at": "2026-12-23T15:36:09+08:00",
+          "sha256": "456e88e91eea869b7a67867059fc4b4c32fc9545de3318a26d5c007c713a40e7",
+          "size": 21081,
+          "turn_id": "01a2a1d1-81a9-777f-a64a-5fdff604fc48"
+        }
+      ]
+    },
+    {
+      "artifact_id": "artifact_7737dc9a08d22b0d917e797f",
+      "current_revision_id": "revision_00ab1ce09093b80d15cfe13d",
+      "filename": "settings.json",
+      "kind": "data",
+      "mime": "application/json",
+      "rel_path": ".vscode/settings.json",
+      "revisions": [
+        {
+          "artifact_revision_id": "revision_00ab1ce09093b80d15cfe13d",
+          "produced_at": "2026-12-23T15:36:15+08:00",
+          "sha256": "493150ae53b443e273f88d48fe6b176ad19ea8861943b5763b89999151faf935",
+          "size": 108,
+          "turn_id": "01a2a1d1-81a9-777f-a64a-5fdff604fc48"
+        }
+      ]
+    },
+    {
+      "artifact_id": "artifact_726415bc0424d09a351c9c50",
+      "current_revision_id": "revision_18bb553dd7485d6f3c754391",
+      "filename": "MultiGitCommit.Tests.csproj",
+      "kind": "data",
+      "mime": "application/xml",
+      "rel_path": "tests/MultiGitCommit.Tests/MultiGitCommit.Tests.csproj",
+      "revisions": [
+        {
+          "artifact_revision_id": "revision_18bb553dd7485d6f3c754391",
+          "produced_at": "2026-12-23T15:36:34+08:00",
+          "sha256": "ec56c0095976c6c31bd55f6567e012b11406274a858e11e24066353ebeb65fb2",
+          "size": 699,
+          "turn_id": "01a2a1d1-81a9-777f-a64a-5fdff604fc48"
+        }
+      ]
+    },
+    {
+      "artifact_id": "artifact_02a4316df6d29009129cc117",
+      "current_revision_id": "revision_59d7c28a7348e0b931eb76d6",
+      "filename": "GitArgumentTests.cs",
+      "kind": "document",
+      "mime": "text/plain",
+      "rel_path": "tests/MultiGitCommit.Tests/GitArgumentTests.cs",
+      "revisions": [
+        {
+          "artifact_revision_id": "revision_59d7c28a7348e0b931eb76d6",
+          "produced_at": "2026-12-23T15:36:41+08:00",
+          "sha256": "a714ce162cc76e9b200e231e64891977b1969bd2c9be410bf80ad377b7e26bf5",
+          "size": 692,
+          "turn_id": "01a2a1d1-81a9-777f-a64a-5fdff604fc48"
+        }
+      ]
+    },
+    {
+      "artifact_id": "artifact_9f45f557c6545f1f2d7432ed",
+      "current_revision_id": "revision_8da596dde11ea91ae84017ac",
+      "filename": "GitRefNameTests.cs",
+      "kind": "document",
+      "mime": "text/plain",
+      "rel_path": "tests/MultiGitCommit.Tests/GitRefNameTests.cs",
+      "revisions": [
+        {
+          "artifact_revision_id": "revision_8da596dde11ea91ae84017ac",
+          "produced_at": "2026-12-23T15:36:47+08:00",
+          "sha256": "d6651ae263d97f118b2957537ea85d34bd257934e0a0a6b4f07bfcd532b119e3",
+          "size": 944,
+          "turn_id": "01a2a1d1-81a9-777f-a64a-5fdff604fc48"
+        }
+      ]
+    },
+    {
+      "artifact_id": "artifact_16f30bef7c2f2f6435ae9b78",
+      "current_revision_id": "revision_1aac3873925219fec300be1a",
+      "filename": "WorkingTreeFileTests.cs",
+      "kind": "document",
+      "mime": "text/plain",
+      "rel_path": "tests/MultiGitCommit.Tests/WorkingTreeFileTests.cs",
+      "revisions": [
+        {
+          "artifact_revision_id": "revision_09ccd720ac933d39c0faad36",
+          "produced_at": "2026-12-23T15:36:53+08:00",
+          "sha256": "5bff1f6196006235c3212022ca5254d0c30b18edd0abd88a96c73b1cbf8f2756",
+          "size": 2347,
+          "turn_id": "01a2a1d1-81a9-777f-a64a-5fdff604fc48"
+        },
+        {
+          "artifact_revision_id": "revision_1aac3873925219fec300be1a",
+          "produced_at": "2026-12-23T15:38:51+08:00",
+          "sha256": "8fff2da8466c544bbd4a59a517330c68b312d0243305136f7c232a0682f4eaa9",
+          "size": 2417,
+          "turn_id": "01a2a1d1-81a9-777f-a64a-5fdff604fc48"
+        }
+      ]
+    },
+    {
+      "artifact_id": "artifact_2fae286afb480204acac3930",
+      "current_revision_id": "revision_961071ff3e2011d9133e7e0c",
+      "filename": "RemoteUrlPolicyTests.cs",
+      "kind": "document",
+      "mime": "text/plain",
+      "rel_path": "tests/MultiGitCommit.Tests/RemoteUrlPolicyTests.cs",
+      "revisions": [
+        {
+          "artifact_revision_id": "revision_4b9e3a5e8dc446848690297c",
+          "produced_at": "2026-12-23T15:37:29+08:00",
+          "sha256": "ae44858f74b9dd4fedbb344338706a2efebe16fda17b2c0b4d5da36d668948d9",
+          "size": 3910,
+          "turn_id": "01a2a1d1-81a9-777f-a64a-5fdff604fc48"
+        },
+        {
+          "artifact_revision_id": "revision_961071ff3e2011d9133e7e0c",
+          "produced_at": "2026-12-23T15:38:58+08:00",
+          "sha256": "9fa9b156bdf80b2b71c6c5ea31b5cf3fa7ee5e0bf60a24d6e945052bd29d024d",
+          "size": 4125,
+          "turn_id": "01a2a1d1-81a9-777f-a64a-5fdff604fc48"
+        }
+      ]
+    },
+    {
+      "artifact_id": "artifact_da69d04c4401d9c28a9a2ccb",
+      "current_revision_id": "revision_553a79dd22fab98455ccb6ef",
+      "filename": "GitCloneArgumentsTests.cs",
+      "kind": "document",
+      "mime": "text/plain",
+      "rel_path": "tests/MultiGitCommit.Tests/GitCloneArgumentsTests.cs",
+      "revisions": [
+        {
+          "artifact_revision_id": "revision_553a79dd22fab98455ccb6ef",
+          "produced_at": "2026-12-23T15:37:35+08:00",
+          "sha256": "40b74ec395d626d3856a0584af22fa66440d83d8a29e6c1d64ddf75e5738a6ae",
+          "size": 1131,
+          "turn_id": "01a2a1d1-81a9-777f-a64a-5fdff604fc48"
+        }
+      ]
+    },
+    {
+      "artifact_id": "artifact_9451d262a956cfa3d2421d5f",
+      "current_revision_id": "revision_08517021b6e34a1669aa0738",
+      "filename": "GitCredentialsTests.cs",
+      "kind": "document",
+      "mime": "text/plain",
+      "rel_path": "tests/MultiGitCommit.Tests/GitCredentialsTests.cs",
+      "revisions": [
+        {
+          "artifact_revision_id": "revision_08517021b6e34a1669aa0738",
+          "produced_at": "2026-12-23T15:37:42+08:00",
+          "sha256": "d653d47b9ffb5838d43b88b158ab0c06169369c7d340bc5c49ea87f053c928cf",
+          "size": 2370,
+          "turn_id": "01a2a1d1-81a9-777f-a64a-5fdff604fc48"
+        }
+      ]
+    },
+    {
+      "artifact_id": "artifact_9a2f43f3df662eb4d5a749bd",
+      "current_revision_id": "revision_fe7b8b2a7bc116674fe77246",
+      "filename": "README.md",
+      "kind": "document",
+      "mime": "text/markdown",
+      "rel_path": "README.md",
+      "revisions": [
+        {
+          "artifact_revision_id": "revision_c81406e5afbe932536ece18c",
+          "produced_at": "2026-12-23T15:40:00+08:00",
+          "sha256": "fac050ba34b6e2d5e5eb9f3f48671634466d89731418cf00ed55245d77ce4ee9",
+          "size": 53682,
+          "turn_id": "01a2a1d1-81a9-777f-a64a-5fdff604fc48"
+        },
+        {
+          "artifact_revision_id": "revision_47cd3bd7d4660621dbc0d633",
+          "produced_at": "2026-12-23T15:40:06+08:00",
+          "sha256": "bc6d0d5f3ece362ce209405894e0dabc13324b759e14ce3ff7d1a2ba12756102",
+          "size": 53960,
+          "turn_id": "01a2a1d1-81a9-777f-a64a-5fdff604fc48"
+        },
+        {
+          "artifact_revision_id": "revision_8ca5805b18bc1c00eba82033",
+          "produced_at": "2026-12-23T15:40:39+08:00",
+          "sha256": "3b57463055552fc75fdb8ec69d7f3239d395fbda350ec0c97b5e268d096eadbd",
+          "size": 54629,
+          "turn_id": "01a2a1d1-81a9-777f-a64a-5fdff604fc48"
+        },
+        {
+          "artifact_revision_id": "revision_a047257264f43cf4d1cb5bd0",
+          "produced_at": "2026-12-23T15:40:51+08:00",
+          "sha256": "754d5d57b1f3383eabdcef1fda458f446634b544cac9101a695b836dfa954e0d",
+          "size": 54715,
+          "turn_id": "01a2a1d1-81a9-777f-a64a-5fdff604fc48"
+        },
+        {
+          "artifact_revision_id": "revision_5ccaa6d1723b1e85c0c6379a",
+          "produced_at": "2026-12-23T15:57:52+08:00",
+          "sha256": "a57fd44a612885a4e3b5ad6f914c8bc0f71ca0a906f381ce6a5f379e897a0501",
+          "size": 55298,
+          "turn_id": "01a2a1e7-4461-7689-9630-fde2c0756bae"
+        },
+        {
+          "artifact_revision_id": "revision_fe8c02a5e6ad6b2006941540",
+          "produced_at": "2026-12-23T15:57:58+08:00",
+          "sha256": "d309069c0e6005feb1e7a901b2f1dc1685102a573b570b35d566d176b81fe50f",
+          "size": 55444,
+          "turn_id": "01a2a1e7-4461-7689-9630-fde2c0756bae"
+        },
+        {
+          "artifact_revision_id": "revision_fe7b8b2a7bc116674fe77246",
+          "produced_at": "2026-12-23T16:44:24+08:00",
+          "sha256": "984a0d307934f947f3e6b9c8529ce2c4c1d408da551d34457ab535e9281b9c9d",
+          "size": 55324,
+          "turn_id": "01a2a20d-d95b-74af-81c3-f77538b7d108"
+        }
+      ]
+    },
+    {
+      "artifact_id": "artifact_a1b12fb439a695055cf77b7a",
+      "current_revision_id": "revision_b863ea80b0ce4327e22e5908",
+      "filename": "AtomicFile.cs",
+      "kind": "document",
+      "mime": "text/plain",
+      "rel_path": "src/MultiGitCommit.Avalonia/Settings/AtomicFile.cs",
+      "revisions": [
+        {
+          "artifact_revision_id": "revision_b863ea80b0ce4327e22e5908",
+          "produced_at": "2026-12-23T15:42:15+08:00",
+          "sha256": "c878c3cc34e3be1b5a8ad536cbbaa807a0e71f846f4bc05296aae4b21e483c13",
+          "size": 3841,
+          "turn_id": "01a2a1d1-81a9-777f-a64a-5fdff604fc48"
+        }
+      ]
+    },
+    {
+      "artifact_id": "artifact_32f4dba654595a5d1f7deb51",
+      "current_revision_id": "revision_b39756d48bfdcd8760276492",
+      "filename": "AppSettings.cs",
+      "kind": "document",
+      "mime": "text/plain",
+      "rel_path": "src/MultiGitCommit.Avalonia/Settings/AppSettings.cs",
+      "revisions": [
+        {
+          "artifact_revision_id": "revision_b39756d48bfdcd8760276492",
+          "produced_at": "2026-12-23T15:42:24+08:00",
+          "sha256": "0b2a6a6209717ab40abc79f9aa6742e5aaaa5a86ff9dd4d1af6195db7c964498",
+          "size": 11435,
+          "turn_id": "01a2a1d1-81a9-777f-a64a-5fdff604fc48"
+        }
+      ]
+    },
+    {
+      "artifact_id": "artifact_61ac0d693c0265a04bc68a65",
+      "current_revision_id": "revision_35883e42203e49f86e9cdedc",
+      "filename": "ProjectConfigStore.cs",
+      "kind": "document",
+      "mime": "text/plain",
+      "rel_path": "src/MultiGitCommit.Avalonia/Settings/ProjectConfigStore.cs",
+      "revisions": [
+        {
+          "artifact_revision_id": "revision_35883e42203e49f86e9cdedc",
+          "produced_at": "2026-12-23T15:42:30+08:00",
+          "sha256": "80737855960097349472b4af4266ec907da5962938157a09ddf5868200fe8a67",
+          "size": 2478,
+          "turn_id": "01a2a1d1-81a9-777f-a64a-5fdff604fc48"
+        }
+      ]
+    },
+    {
+      "artifact_id": "artifact_5ed7fde832cb8922189e3168",
+      "current_revision_id": "revision_2abd4740803fe23eaae9f13e",
+      "filename": "CredentialProtector.cs",
+      "kind": "document",
+      "mime": "text/plain",
+      "rel_path": "src/MultiGitCommit.Avalonia/Settings/CredentialProtector.cs",
+      "revisions": [
+        {
+          "artifact_revision_id": "revision_2abd4740803fe23eaae9f13e",
+          "produced_at": "2026-12-23T15:42:37+08:00",
+          "sha256": "01931f6599f7d5d95f25e3bea3ce3b5108411e0724b56ab23d5cf7478a41e138",
+          "size": 10791,
+          "turn_id": "01a2a1d1-81a9-777f-a64a-5fdff604fc48"
+        }
+      ]
+    },
+    {
+      "artifact_id": "artifact_e8fd412bc285e50d985a9b8b",
+      "current_revision_id": "revision_836c378965c7345818f5ba1a",
+      "filename": "AtomicFileTests.cs",
+      "kind": "document",
+      "mime": "text/plain",
+      "rel_path": "tests/MultiGitCommit.Tests/AtomicFileTests.cs",
+      "revisions": [
+        {
+          "artifact_revision_id": "revision_82233691b08bc94f89acd494",
+          "produced_at": "2026-12-23T15:42:48+08:00",
+          "sha256": "cbd9e024ef3b9aa96db6e5c2e541f972692ee2167b444a3418abcda59666e308",
+          "size": 3014,
+          "turn_id": "01a2a1d1-81a9-777f-a64a-5fdff604fc48"
+        },
+        {
+          "artifact_revision_id": "revision_e92e351350bec6a90f868504",
+          "produced_at": "2026-12-23T15:43:11+08:00",
+          "sha256": "541e353d1cb230c32eadc459b46efef90cd4654fdf1b50ad76278962a5884057",
+          "size": 2902,
+          "turn_id": "01a2a1d1-81a9-777f-a64a-5fdff604fc48"
+        },
+        {
+          "artifact_revision_id": "revision_836c378965c7345818f5ba1a",
+          "produced_at": "2026-12-23T15:43:17+08:00",
+          "sha256": "87ff92d5e593e9d005f379dde03aaf962ecc49dbf6333cd51167213490d5a8d2",
+          "size": 2905,
+          "turn_id": "01a2a1d1-81a9-777f-a64a-5fdff604fc48"
+        }
+      ]
+    },
+    {
+      "artifact_id": "artifact_9d8bef617ba4e838db258b2f",
+      "current_revision_id": "revision_4de3dcade393fbcf67ce038a",
+      "filename": "CommitPushService.cs",
+      "kind": "document",
+      "mime": "text/plain",
+      "rel_path": "src/MultiGitCommit.Avalonia/Services/Git/CommitPushService.cs",
+      "revisions": [
+        {
+          "artifact_revision_id": "revision_567a249714bd84ae83c2468e",
+          "produced_at": "2026-12-23T16:41:34+08:00",
+          "sha256": "0cdbdabd1acc16d80940d5a871969a1160c9d32fefc7c197776bd687d8bbe2d3",
+          "size": 23152,
+          "turn_id": "01a2a20d-d95b-74af-81c3-f77538b7d108"
+        },
+        {
+          "artifact_revision_id": "revision_4de3dcade393fbcf67ce038a",
+          "produced_at": "2026-12-23T16:41:46+08:00",
+          "sha256": "bda7a1284e53da149a9516a56637be2d2ff3127c77d0493d58a6d7a67152bf2e",
+          "size": 25413,
+          "turn_id": "01a2a20d-d95b-74af-81c3-f77538b7d108"
+        }
+      ]
+    },
+    {
+      "artifact_id": "artifact_f880bc81c890c7fca1fa64dc",
+      "current_revision_id": "revision_af33e30f7406e8425e3aaf86",
+      "filename": "MainView.axaml",
+      "kind": "file",
+      "mime": "application/octet-stream",
+      "rel_path": "src/MultiGitCommit.Avalonia/Views/MainView.axaml",
+      "revisions": [
+        {
+          "artifact_revision_id": "revision_af33e30f7406e8425e3aaf86",
+          "produced_at": "2026-12-23T16:42:24+08:00",
+          "sha256": "e2186e867339c46eac96c9b55a753bc84af3f16ed56ae1f71c0d6a87effd4dfe",
+          "size": 18263,
+          "turn_id": "01a2a20d-d95b-74af-81c3-f77538b7d108"
+        }
+      ]
+    },
+    {
+      "artifact_id": "artifact_c7893fa87509e737cb694df8",
+      "current_revision_id": "revision_32733475a992315217a5007c",
+      "filename": "TestSmoke.ps1",
+      "kind": "file",
+      "mime": "application/octet-stream",
+      "rel_path": "scripts/TestSmoke.ps1",
+      "revisions": [
+        {
+          "artifact_revision_id": "revision_32733475a992315217a5007c",
+          "produced_at": "2026-12-23T16:44:18+08:00",
+          "sha256": "8db70e4a1506a8c83bb50eb68c77049e6212e3e8633578e0db1e9afef5865e62",
+          "size": 4670,
+          "turn_id": "01a2a20d-d95b-74af-81c3-f77538b7d108"
+        }
+      ]
+    }
+  ],
+  "created_at": "2026-12-23T07:29:55.264210+00:00",
+  "current_turn_id": "01a2a237-c355-75eb-bff0-4de72bbb6bff",
+  "execution_status": "completed",
+  "schema_version": 3,
+  "session_id": "01a2a1ce-81c9-7711-b144-a070532b5819",
+  "task_id": "51298cda-2253-4ead-849b-fd5b810196e9",
+  "updated_at": "2026-12-23T09:25:21.322235+00:00"
+}
